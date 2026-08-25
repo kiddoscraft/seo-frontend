@@ -3,7 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>EduPrint Studio | Custom Workbooks</title>
+    <title>EduPrint Studio | Custom Tracing Workbooks</title>
+    <meta name="description" content="Generate high-quality children's handwriting and math practice workbooks online.">
     <style>
         body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #F8FAFC; margin: 0; padding: 40px; color: #1E293B; }
         .container { display: flex; gap: 30px; max-width: 1100px; margin: 0 auto; flex-wrap: wrap; }
@@ -14,16 +15,17 @@
         select, input { width: 100%; padding: 12px; margin-top: 8px; border: 1px solid #CBD5E1; border-radius: 6px; box-sizing: border-box; font-size: 15px; }
         button { background-color: #2563EB; color: white; border: none; padding: 16px; width: 100%; font-size: 16px; font-weight: bold; border-radius: 6px; margin-top: 30px; cursor: pointer; transition: background 0.3s; }
         button:hover { background-color: #1D4ED8; }
+        .loader { display: none; color: #2563EB; font-weight: bold; margin-top: 15px; text-align: center; }
         .pro-tip { background: #EFF6FF; padding: 20px; border-radius: 8px; margin-top: 30px; border-left: 4px solid #2563EB; }
     </style>
 </head>
 <body>
 
     <div class="container">
-        <!-- The Generator Input -->
+        <!-- Generator Controls -->
         <div class="card">
             <h1>📚 EduPrint Studio</h1>
-            <p>Create professional-grade children's workbooks instantly.</p>
+            <p>Create professional-grade children's workbooks instantly. High-resolution, print-ready PDFs.</p>
 
             <label>Select Activity Type</label>
             <select id="category">
@@ -32,30 +34,70 @@
             </select>
 
             <label>Child's Name (Optional)</label>
-            <input type="text" id="child_name" placeholder="Leave blank for generic workbook">
+            <input type="text" id="child_name" placeholder="Leave blank for standard book">
 
             <label>Number of Pages</label>
             <input type="number" id="pages" value="5" min="1" max="26">
 
-            <button id="generateBtn" onclick="testButton()">🚀 Generate & Download (Free Preview)</button>
+            <button id="generateBtn" onclick="generatePDF()">🚀 Generate & Download PDF</button>
+            <div id="loading" class="loader">⏳ Compiling vector workbook... Please wait.</div>
         </div>
 
-        <!-- Stats Box -->
+        <!-- SEO and Info Sidebar -->
         <div class="stats-card">
-            <h2 style="margin-top: 0;">📊 Live Stats</h2>
-            <p style="font-size: 18px;"><strong>Pages Generated:</strong> 1,204 today</p>
-            <p style="font-size: 18px;"><strong>Active Parents:</strong> 89 online</p>
+            <h2 style="margin-top: 0;">📊 Platform Overview</h2>
+            <p style="font-size: 18px;"><strong>Status:</strong> Engine Active 🟢</p>
+            <p style="font-size: 18px;"><strong>Output Format:</strong> 300 DPI Vector PDF</p>
             
             <div class="pro-tip">
-                <strong>SEO ADVANTAGE:</strong><br><br>
-                Because this site is built in standard HTML, Google's search bots can read every single word here.
+                <strong>💡 SCREEN-FREE LEARNING:</strong><br><br>
+                Structured 3-line handwriting sheets with baseline guides for pencil control and motor skill development.
             </div>
         </div>
     </div>
 
     <script>
-        function testButton() {
-            alert("Success! Your website interface is working perfectly. Next, we will connect the PDF generator to this button.");
+        async function generatePDF() {
+            const btn = document.getElementById("generateBtn");
+            const loader = document.getElementById("loading");
+
+            btn.style.display = "none";
+            loader.style.display = "block";
+
+            const payload = {
+                category: document.getElementById("category").value,
+                child_name: document.getElementById("child_name").value,
+                pages: parseInt(document.getElementById("pages").value)
+            };
+
+            try {
+                // REPLACE THIS LINK with your Render URL + /generate-book
+                const backend_url = "https://eduprint-backend.onrender.com";
+
+                const response = await fetch(backend_url, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(payload)
+                });
+
+                if (response.ok) {
+                    const blob = await response.blob();
+                    const downloadUrl = window.URL.createObjectURL(blob);
+                    const link = document.createElement("a");
+                    link.href = downloadUrl;
+                    link.download = (payload.child_name || "Custom") + "_Workbook.pdf";
+                    document.body.appendChild(link);
+                    link.click();
+                    link.remove();
+                } else {
+                    alert("Error compiling workbook. Please check server status.");
+                }
+            } catch (err) {
+                alert("Network error: Could not reach backend server.");
+            } finally {
+                btn.style.display = "block";
+                loader.style.display = "none";
+            }
         }
     </script>
 </body>
